@@ -1,17 +1,64 @@
-research_task:
+analyze_project_task:
   description: >
-    Conduct a thorough research about {topic}
-    Make sure you find any interesting and relevant information given
-    the current year is {current_year}.
+    Analise o Conteúdo do Projeto fornecido (disponível como {project_content_raw}) em detalhes para identificar os conceitos técnicos centrais,
+    a arquitetura geral do sistema e as decisões de implementação mais relevantes.
+    Seja minucioso na extração de informações sobre como o projeto funciona, quais tecnologias utiliza
+    e por que certas escolhas foram feitas.
   expected_output: >
-    A list with 10 bullet points of the most relevant information about {topic}
-  agent: researcher
+    Um resumo conciso e detalhado, em formato Markdown, dos conceitos técnicos principais do projeto,
+    sua arquitetura e as decisões de implementação críticas. Este resumo servirá como base para
+    as próximas etapas de identificação de objetivos e criação de atividades.
+  agent: research_project_analyzer
 
-reporting_task:
+identify_objectives_task:
   description: >
-    Review the context you got and expand each topic into a full section for a report.
-    Make sure the report is detailed and contains any and all relevant information.
+    Com base na análise do projeto obtida da tarefa anterior e o Conteúdo do Projeto original (disponível como {project_content_raw}),
+    extraia os objetivos pedagógicos explícitos (se houver) e infira os objetivos implícitos de aprendizagem técnica que um aluno deveria alcançar
+    ao estudar este projeto. Pense no que o projeto ensina e quais habilidades ele desenvolve.
   expected_output: >
-    A fully fledged report with the main topics, each with a full section of information.
-    Formatted as markdown without '```'
-  agent: reporting_analyst
+    Uma lista clara e numerada de objetivos pedagógicos (explícitos e implícitos)
+    que são diretamente derivados do conteúdo e propósito do projeto.
+  agent: objective_identifier
+
+select_activities_task:
+  description: >
+    A partir dos objetivos identificados e do Conteúdo do Projeto (disponível como {project_content_raw}),
+    selecione 5 tipos de atividades de fixação que sejam mais adequados para avaliar a compreensão prática e conceitual do aluno.
+    Priorize atividades que envolvam raciocínio técnico, análise e leitura de código.
+    Certifique-se de que a seleção garanta uma progressão cognitiva, do entendimento à análise crítica.
+    Considere os seguintes tipos de atividades sugeridos (se fornecidos): {activity_types_suggestion}.
+    Se nenhum tipo for sugerido, use exemplos comuns como: análise de código, identificação de erros,
+    previsão de comportamento, completar implementação, análise arquitetural, debugging conceitual,
+    interpretação de fluxo.
+  expected_output: >
+    Uma lista numerada e justificada dos 5 tipos de atividades avaliativas selecionadas,
+    explicando brevemente por que cada tipo é pedagogicamente adequado para o projeto.
+  agent: activity_selector
+
+build_activities_task:
+  description: >
+    Utilizando o prompt completo com todas as seções preenchidas ({full_template_prompt}),
+    que inclui o Conteúdo do Projeto ({project_content_raw}), os objetivos pedagógicos identificados (do contexto),
+    os 5 tipos de atividade selecionados (do contexto) e o TEMPLATE_DE_QUESTAO fornecido ({question_template}):
+    Elabore 5 questões avaliativas completas. CADA questão DEVE aderir estritamente ao
+    TEMPLATE_DE_QUESTAO. As questões devem focar na análise de implementação, ser
+    baseadas em problemas reais extraídos do código do projeto, estar alinhadas aos
+    objetivos de aprendizado e exigir interpretação técnica (não memorização).
+    O resultado final deve estar formatado em Markdown, seguindo a estrutura:
+    # Atividades de Fixação — [Nome do Projeto]
+    ## Objetivos Identificados
+    (lista de objetivos)
+    ## Tipos de Atividade Selecionados
+    (lista dos 5 tipos)
+    ---
+    ## Atividades Avaliativas
+    [Questão 1]
+    [Questão 2]
+    ...
+    [Questão 5]
+    Não inclua seu raciocínio interno, apenas o formato de saída final.
+  expected_output: >
+    Um documento Markdown completo e bem formatado, contendo todas as 5 questões avaliativas
+    conforme as especificações, incluindo as seções de "Objetivos Identificados"
+    e "Tipos de Atividade Selecionados".
+  agent: activity_builder

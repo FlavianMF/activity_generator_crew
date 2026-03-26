@@ -1,94 +1,89 @@
 #!/usr/bin/env python
-import sys
-import warnings
+import argparse
+from pathlib import Path
 
-from datetime import datetime
-
-from atividade_generators.crew import AtividadeGenerators
-
-warnings.filterwarnings("ignore", category=SyntaxWarning, module="pysbd")
-
-# This main file is intended to be a way for you to run your
-# crew locally, so refrain from adding unnecessary logic into this file.
-# Replace with inputs you want to test with, it will automatically
-# interpolate any tasks and agents information
+from atividade_generators.crew import ActivityGeneratorCrew
 
 def run():
-    """
-    Run the crew.
-    """
-    inputs = {
-        'topic': 'AI LLMs',
-        'current_year': str(datetime.now().year)
-    }
+    parser = argparse.ArgumentParser(description="Generate class activities from project content.")
+    parser.add_argument(
+        "--project_content_file",
+        type=str,
+        required=True,
+        help="Path to the file containing the project description content."
+    )
+    parser.add_argument(
+        "--output_file",
+        type=str,
+        required=True,
+        help="Path to the output Markdown file where activities will be saved."
+    )
+    parser.add_argument(
+        "--activity_types_suggestion_file",
+        type=str,
+        help="Optional: Path to a file containing suggested activity types."
+    )
+    parser.add_argument(
+        "--question_template_file",
+        type=str,
+        help="Optional: Path to a file containing the question template. If not provided, a default one will be used."
+    )
+    args = parser.parse_args()
 
-    try:
-        AtividadeGenerators().crew().kickoff(inputs=inputs)
-    except Exception as e:
-        raise Exception(f"An error occurred while running the crew: {e}")
+    # Read the base activity template from the knowledge folder
+    template_path = Path(__file__).parent / ".." / ".." / "knowledge" / "template_atividades.md"
+    base_template = template_path.read_text(encoding="utf-8")
 
+    # Read project content
+    project_content_raw = Path(args.project_content_file).read_text(encoding="utf-8")
 
-def train():
-    """
-    Train the crew for a given number of iterations.
-    """
-    inputs = {
-        "topic": "AI LLMs",
-        'current_year': str(datetime.now().year)
-    }
-    try:
-        AtividadeGenerators().crew().train(n_iterations=int(sys.argv[1]), filename=sys.argv[2], inputs=inputs)
+    # Read optional activity types suggestion or use default
+    activity_types_suggestion = ""
+    if args.activity_types_suggestion_file:
+        activity_types_suggestion = Path(args.activity_types_suggestion_file).read_text(encoding="utf-8")
+    else:
+        activity_types_suggestion = """- análise de código
+- identificação de erros
+- previsão de comportamento
+- completar implementação
+- análise arquitetural
+- debugging conceitual
+- interpretação de fluxo
+"""
 
-    except Exception as e:
-        raise Exception(f"An error occurred while training the crew: {e}")
+    # Read optional question template or use default
+    question_template = ""
+    if args.question_template_file:
+        question_template = Path(args.question_template_file).read_text(encoding="utf-8")
+    else:
+        question_template = """### Questão {N}
+**Tipo:**
+**Objetivo avaliado:**
+**Enunciado:**
+**Trecho de código:**
+**Pergunta:**
+**Resposta esperada (resumo para instrutor):**
+"""
 
-def replay():
-    """
-    Replay the crew execution from a specific task.
-    """
-    try:
-        AtividadeGenerators().crew().replay(task_id=sys.argv[1])
+    # Construct the full prompt for the Activity Builder agent
+    full_template_prompt = base_template.replace("<<<CONTEUDO_DO_PROJETO>>>", project_content_raw)
+    full_template_prompt = full_template_prompt.replace("<<<TIPOS_DE_ATIVIDADE_SUGERIDOS>>>", activity_types_suggestion)
+    full_template_prompt = full_template_prompt.replace("<<<TEMPLATE_DE_QUESTAO>>>", question_template)
 
-    except Exception as e:
-        raise Exception(f"An error occurred while replaying the crew: {e}")
+    # Initialize and run the crew
+    crew = ActivityGeneratorCrew().crew()
+    result = crew.kickoff(
+        inputs={
+            "project_content_raw": project_content_raw,
+            "activity_types_suggestion": activity_types_suggestion,
+            "question_template": question_template,
+            "full_template_prompt": full_template_prompt,
+        }
+    )
 
-def test():
-    """
-    Test the crew execution and returns the results.
-    """
-    inputs = {
-        "topic": "AI LLMs",
-        "current_year": str(datetime.now().year)
-    }
+    # Save the output
+    Path(args.output_file).write_text(result.raw, encoding="utf-8")
+    print(f"Activities generated and saved to {args.output_file}")
 
-    try:
-        AtividadeGenerators().crew().test(n_iterations=int(sys.argv[1]), eval_llm=sys.argv[2], inputs=inputs)
-
-    except Exception as e:
-        raise Exception(f"An error occurred while testing the crew: {e}")
-
-def run_with_trigger():
-    """
-    Run the crew with trigger payload.
-    """
-    import json
-
-    if len(sys.argv) < 2:
-        raise Exception("No trigger payload provided. Please provide JSON payload as argument.")
-
-    try:
-        trigger_payload = json.loads(sys.argv[1])
-    except json.JSONDecodeError:
-        raise Exception("Invalid JSON payload provided as argument")
-
-    inputs = {
-        "crewai_trigger_payload": trigger_payload,
-        "topic": "",
-        "current_year": ""
-    }
-
-    try:
-        result = AtividadeGenerators().crew().kickoff(inputs=inputs)
-        return result
-    except Exception as e:
-        raise Exception(f"An error occurred while running the crew with trigger: {e}")
+if __name__ == "__main__":
+    run()

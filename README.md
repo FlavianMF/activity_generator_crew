@@ -15,9 +15,11 @@ pip install uv
 Next, navigate to your project directory and install the dependencies:
 
 (Optional) Lock the dependencies and install them by using the CLI command:
+
 ```bash
 crewai install
 ```
+
 ### Customizing
 
 **Add your `OPENAI_API_KEY` into the `.env` file**
@@ -32,7 +34,7 @@ crewai install
 To kickstart your crew of AI agents and begin task execution, run this from the root folder of your project:
 
 ```bash
-$ crewai run
+crewai run
 ```
 
 This command initializes the atividade_generators Crew, assembling the agents and assigning them tasks as defined in your configuration.
@@ -46,9 +48,12 @@ The atividade_generators Crew is composed of multiple AI agents, each with uniqu
 ## Support
 
 For support, questions, or feedback regarding the AtividadeGenerators Crew or crewAI.
+
 - Visit our [documentation](https://docs.crewai.com)
 - Reach out to us through our [GitHub repository](https://github.com/joaomdmoura/crewai)
 - [Join our Discord](https://discord.com/invite/X4JWnZnxPb)
 - [Chat with our docs](https://chatg.pt/DWjSBZn)
 
 Let's create wonders together with the power and simplicity of crewAI.
+
+uv python src/atividade_generators/main.py --project_content_file ./test_folder/class2/conteudo.md --output_file ./test_folder/class2/output.md --question
