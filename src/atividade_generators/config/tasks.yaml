@@ -62,3 +62,14 @@ build_activities_task:
     conforme as especificações, incluindo as seções de "Objetivos Identificados"
     e "Tipos de Atividade Selecionados".
   agent: activity_builder
+
+read_moodle_xml_docs_task:
+  description: >
+    Leia e compreenda a documentação oficial do Moodle sobre o formato XML para importação de questões,
+    disponível em https://docs.moodle.org/501/en/Moodle_XML_format.
+    Extraia as regras, estrutura e exemplos chave para a criação de diferentes tipos de questões (múltipla escolha, verdadeiro/falso, etc.)
+    e o formato geral do arquivo XML.
+  expected_output: >
+    Um resumo detalhado e estruturado em Markdown do formato XML do Moodle para questões,
+    incluindo exemplos de sintaxe para os tipos de questão mais comuns e as diretrizes gerais para a criação de arquivos XML válidos.
+  agent: moodle_xml_specialist

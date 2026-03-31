@@ -2,6 +2,7 @@ from crewai import Agent, Crew, Process, Task
 from crewai.project import CrewBase, agent, crew, task
 from crewai.agents.agent_builder.base_agent import BaseAgent
 from typing import List
+from crewai_tools import ScrapeWebsiteTool
 
 @CrewBase
 class ActivityGeneratorCrew:
@@ -47,6 +48,15 @@ class ActivityGeneratorCrew:
             allow_delegation=False,
         )
 
+    @agent
+    def moodle_xml_specialist(self) -> Agent:
+        return Agent(
+            config=self.agents_config["moodle_xml_specialist"], # type: ignore[index]
+            verbose=True,
+            allow_delegation=False,
+            tools=[ScrapeWebsiteTool()],
+        )
+
     @task
     def analyze_project_task(self) -> Task:
         return Task(
@@ -79,6 +89,7 @@ class ActivityGeneratorCrew:
             config=self.tasks_config["build_activities_task"],  # type: ignore[index]
             agent=self.activity_builder(),
             context=[
+                self.read_moodle_xml_docs_task(), # Provides Moodle XML format context
                 self.analyze_project_task(), # Provides project_content context
                 self.identify_objectives_task(), # Provides identified_objectives context
                 self.select_activities_task() # Provides selected_activity_types context
@@ -86,12 +97,25 @@ class ActivityGeneratorCrew:
             output_file="final_activities.md", # The final output
         )
 
+    @task
+    def read_moodle_xml_docs_task(self) -> Task:
+        return Task(
+            config=self.tasks_config["read_moodle_xml_docs_task"], # type: ignore[index]
+            agent=self.moodle_xml_specialist(),
+        )
+
     @crew
     def crew(self) -> Crew:
         """Creates the ActivityGeneratorCrew."""
         return Crew(
             agents=self.agents,
-            tasks=self.tasks,
+            tasks=[
+                self.read_moodle_xml_docs_task(),
+                self.analyze_project_task(),
+                self.identify_objectives_task(),
+                self.select_activities_task(),
+                self.build_activities_task(),
+            ],
             process=Process.sequential,
             verbose=True,
         )

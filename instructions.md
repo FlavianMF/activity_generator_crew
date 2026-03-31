@@ -112,3 +112,7 @@ The output file (e.g., `generated_activities.md`) will be a Markdown document st
 [Question 4, formatted according to the template]
 [Question 5, formatted according to the template]
 ```
+
+### Moodle XML Compatibility
+
+The activity generator now includes a specialist agent that reads the official Moodle documentation on its XML question format. This means that while the direct output remains in Markdown, the underlying generation process is informed by Moodle's XML structure. This enhances the potential for future integration or manual conversion of the generated activities into Moodle-compatible formats. The generated activities aim to be conceptually compatible with Moodle's question types.
