@@ -70,14 +70,21 @@ def run():
     full_template_prompt = full_template_prompt.replace("<<<TIPOS_DE_ATIVIDADE_SUGERIDOS>>>", activity_types_suggestion)
     full_template_prompt = full_template_prompt.replace("<<<TEMPLATE_DE_QUESTAO>>>", question_template)
 
+    # Determine and create the output/process directory for intermediate files
+    output_dir = Path(args.output_file).parent
+    process_output_dir = output_dir / "process"
+    process_output_dir.mkdir(parents=True, exist_ok=True)
+
     # Initialize and run the crew
     crew = ActivityGeneratorCrew().crew()
     result = crew.kickoff(
         inputs={
-            "project_content_raw": project_content_raw,
+            "raw_markdown_content": project_content_raw,
             "activity_types_suggestion": activity_types_suggestion,
             "question_template": question_template,
             "full_template_prompt": full_template_prompt,
+            "process_output_dir": str(process_output_dir), # Pass the new directory
+            "final_output_file": args.output_file, # Pass the final output file separately
         }
     )
 

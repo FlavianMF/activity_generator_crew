@@ -1,6 +1,6 @@
 analyze_project_task:
   description: >
-    Analise o Conteúdo do Projeto fornecido (disponível como {project_content_raw}) em detalhes para identificar os conceitos técnicos centrais,
+    Analise o Conteúdo do Projeto fornecido no CONTEXTO da tarefa anterior (fix_markdown_structure_task) em detalhes para identificar os conceitos técnicos centrais,
     a arquitetura geral do sistema e as decisões de implementação mais relevantes.
     Seja minucioso na extração de informações sobre como o projeto funciona, quais tecnologias utiliza
     e por que certas escolhas foram feitas.
@@ -12,7 +12,7 @@ analyze_project_task:
 
 identify_objectives_task:
   description: >
-    Com base na análise do projeto obtida da tarefa anterior e o Conteúdo do Projeto original (disponível como {project_content_raw}),
+    Com base na análise do projeto obtida da tarefa anterior (que já considerou o conteúdo fixado)
     extraia os objetivos pedagógicos explícitos (se houver) e infira os objetivos implícitos de aprendizagem técnica que um aluno deveria alcançar
     ao estudar este projeto. Pense no que o projeto ensina e quais habilidades ele desenvolve.
   expected_output: >
@@ -22,7 +22,7 @@ identify_objectives_task:
 
 select_activities_task:
   description: >
-    A partir dos objetivos identificados e do Conteúdo do Projeto (disponível como {project_content_raw}),
+    A partir dos objetivos identificados e da análise do projeto (ambos do contexto),
     selecione 5 tipos de atividades de fixação que sejam mais adequados para avaliar a compreensão prática e conceitual do aluno.
     Priorize atividades que envolvam raciocínio técnico, análise e leitura de código.
     Certifique-se de que a seleção garanta uma progressão cognitiva, do entendimento à análise crítica.
@@ -38,13 +38,13 @@ select_activities_task:
 build_activities_task:
   description: >
     Utilizando o prompt completo com todas as seções preenchidas ({full_template_prompt}),
-    que inclui o Conteúdo do Projeto ({project_content_raw}), os objetivos pedagógicos identificados (do contexto),
+    que inclui a análise do projeto e os objetivos pedagógicos identificados (ambos do contexto),
     os 5 tipos de atividade selecionados (do contexto) e o TEMPLATE_DE_QUESTAO fornecido ({question_template}):
-    Elabore 5 questões avaliativas completas. CADA questão DEVE aderir estritamente ao
-    TEMPLATE_DE_QUESTAO. As questões devem focar na análise de implementação, ser
-    baseadas em problemas reais extraídos do código do projeto, estar alinhadas aos
-    objetivos de aprendizado e exigir interpretação técnica (não memorização).
-    O resultado final deve estar formatado em Markdown, seguindo a estrutura:
+    Elabore 5 questões avaliativas completas que sirvam como um questionário final para validar o conhecimento do aluno sobre o conteúdo da aula.
+    CADA questão DEVE aderir estritamente ao TEMPLATE_DE_QUESTAO. As questões devem focar em conceitos técnicos, teoria,
+    e a arquitetura do projeto, indo além da mera análise de implementação para abranger uma compreensão mais profunda.
+    Devem ser baseadas em problemas reais extraídos do código do projeto, estar alinhadas aos
+    objetivos de aprendizado e exigir interpretação técnica e conceitual (não memorização). O resultado final deve estar formatado em Markdown, seguindo a estrutura:
     # Atividades de Fixação — [Nome do Projeto]
     ## Objetivos Identificados
     (lista de objetivos)
@@ -73,3 +73,13 @@ read_moodle_xml_docs_task:
     Um resumo detalhado e estruturado em Markdown do formato XML do Moodle para questões,
     incluindo exemplos de sintaxe para os tipos de questão mais comuns e as diretrizes gerais para a criação de arquivos XML válidos.
   agent: moodle_xml_specialist
+
+fix_markdown_structure_task:
+  description: >
+    Recebe um documento Markdown como entrada ({raw_markdown_content}) e aplica correções de formatação para garantir que a estrutura Markdown
+    (blocos de código, listas, cabeçalhos, etc.) esteja correta e consistente.
+    Não altere o conteúdo textual original, apenas a sua representação em Markdown.
+  expected_output: >
+    O documento Markdown de entrada, com todas as correções de formatação aplicadas.
+    O conteúdo textual deve permanecer idêntico ao original, apenas a sintaxe Markdown deve ser ajustada.
+  agent: markdown_fixer

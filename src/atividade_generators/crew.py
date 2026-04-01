@@ -57,12 +57,21 @@ class ActivityGeneratorCrew:
             tools=[ScrapeWebsiteTool()],
         )
 
+    @agent
+    def markdown_fixer(self) -> Agent:
+        return Agent(
+            config=self.agents_config["markdown_fixer"], # type: ignore[index]
+            verbose=True,
+            allow_delegation=False,
+        )
+
     @task
     def analyze_project_task(self) -> Task:
         return Task(
             config=self.tasks_config["analyze_project_task"],  # type: ignore[index]
             agent=self.research_project_analyzer(),
-            output_file="project_analysis.md",
+            context=[self.fix_markdown_structure_task()], # Use the output of the markdown fixer task
+            output_file="{process_output_dir}/project_analysis.md",
         )
 
     @task
@@ -71,7 +80,7 @@ class ActivityGeneratorCrew:
             config=self.tasks_config["identify_objectives_task"],  # type: ignore[index]
             agent=self.objective_identifier(),
             context=[self.analyze_project_task()],
-            output_file="identified_objectives.md",
+            output_file="{process_output_dir}/identified_objectives.md",
         )
 
     @task
@@ -80,7 +89,7 @@ class ActivityGeneratorCrew:
             config=self.tasks_config["select_activities_task"],  # type: ignore[index]
             agent=self.activity_selector(),
             context=[self.identify_objectives_task()],
-            output_file="selected_activities.md",
+            output_file="{process_output_dir}/selected_activities.md",
         )
 
     @task
@@ -94,7 +103,7 @@ class ActivityGeneratorCrew:
                 self.identify_objectives_task(), # Provides identified_objectives context
                 self.select_activities_task() # Provides selected_activity_types context
             ],
-            output_file="final_activities.md", # The final output
+            output_file="{final_output_file}", # The final output
         )
 
     @task
@@ -104,12 +113,21 @@ class ActivityGeneratorCrew:
             agent=self.moodle_xml_specialist(),
         )
 
+    @task
+    def fix_markdown_structure_task(self) -> Task:
+        return Task(
+            config=self.tasks_config["fix_markdown_structure_task"], # type: ignore[index]
+            agent=self.markdown_fixer(),
+            output_file="{process_output_dir}/fixed_input.md", # Output the fixed markdown to a file
+        )
+
     @crew
     def crew(self) -> Crew:
         """Creates the ActivityGeneratorCrew."""
         return Crew(
             agents=self.agents,
             tasks=[
+                self.fix_markdown_structure_task(), # New task added first
                 self.read_moodle_xml_docs_task(),
                 self.analyze_project_task(),
                 self.identify_objectives_task(),
